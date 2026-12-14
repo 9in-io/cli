@@ -7,6 +7,8 @@ The command-line tool for [9in](https://9in.io), hosted login and single sign-on
 - **`9in listen`** gives a local server a stable public https URL, so 9in can reach your
   webhook and adapter while you develop, with a request inspector and replay.
 - **`9in dev`** does both: a tunnel to your app, and the project connected through it.
+- **`9in connect --no-account`** gives a project working sign-in in one command, with no account
+  and no browser step: a new sandbox tenant you keep later with `9in claim`. Made for coding agents.
 
 ## Install
 
@@ -46,6 +48,14 @@ cd my-app
 9in dev              # or: a tunnel to your app, with webhooks and the adapter through it
 ```
 
+No account yet, or a coding agent setting things up:
+
+```sh
+cd my-app
+9in connect --no-account   # a sandbox tenant at once; .env is written
+9in claim                  # later, within 72 hours: keep it in your account
+```
+
 ## Commands
 
 | Command | What it does |
@@ -56,6 +66,7 @@ cd my-app
 | `9in tenants list` | Lists your tenants with their issuer URLs (`--json`). |
 | `9in apps list [-t <tenant>]` | Lists a tenant's applications and redirect URLs (`--json`). |
 | `9in connect` | Sets up the project in a tenant and writes its settings. See below. |
+| `9in claim` | Opens the link that keeps the tenant `9in connect --no-account` made (`--no-browser` prints it). |
 | `9in dev` | Opens a tunnel to your app and connects the project through it. |
 | `9in listen <port \| host:port \| URL>` | Exposes a local server at `https://<id>-tunnel.9in.io`. |
 | `9in serve [dir]` | Serves files on `http://127.0.0.1:8080`, or as a mock adapter; `--public` adds a tunnel. |
@@ -109,6 +120,27 @@ need a URL 9in's servers can reach: `--url` for a deployed app, or the tunnel wi
 Without `--environment`, local setups go to the **sandbox** environment and production-only
 setups to **production**.
 
+### `9in connect --no-account`
+
+For a first try, a demo, or a coding agent working on its own: no sign-in and no browser step.
+9in makes a new tenant at once and the CLI writes its settings, as `9in connect` does, plus
+`NINE_CLAIM_URL` (never with the `VITE_` prefix, so it stays out of browser bundles).
+
+Until someone claims it, the tenant is limited so that it can't be misused:
+
+- Only its **sandbox** works: any password signs in, one-time codes are `000000`, and nothing is
+  emailed or texted. Its production hosts don't answer.
+- Redirect URLs are local only (`http://localhost`, `127.0.0.1`, an app scheme): `--url`,
+  `--webhook` and the adapter need an account.
+- It has the default theme and the name "Unclaimed sandbox", and it is deleted 72 hours after it
+  was made.
+
+`9in claim` opens the claim link. Signed in to 9in, you name the tenant and confirm: it moves into
+your account, production opens, and the client ID and secret stay the same, so the app keeps
+working. From then on `9in connect` (signed in) updates the same setup, so you can add your
+site's URL, a webhook or the adapter. Running `--no-account` again in a project that is set up
+refuses, rather than making a second tenant.
+
 ### `9in dev`
 
 ```sh
@@ -148,7 +180,12 @@ setup changes (`--reconnect` reviews it anyway).
   request's `9in-signature` is checked. `--inspect <addr>` moves it, `--no-inspect` turns it off.
 - **Headers.** Your server sees the public `Host` (so it builds correct absolute URLs) and
   `X-Forwarded-For`, `X-Forwarded-Proto: https` and `X-Forwarded-Host`. `--host-header rewrite`
-  sends the local host instead.
+  sends the local host instead. In your app's answers, cookies stay on the tunnel's own host
+  (a `Domain` attribute is removed) and `X-Content-Type-Options: nosniff` is added.
+- **Browsers.** The first time a browser opens a page on a tunnel, it sees a short notice that this
+  is a developer tunnel, with a link to continue; it is not shown again for 30 days. Webhooks,
+  adapter calls, API clients, form posts and assets never see it. Automated browsers can send the
+  header `9in-skip-tunnel-notice: 1`.
 - **Limits.** Request bodies up to 10 MB, responses up to 50 MB, 240 requests a minute and
   10,000 a day per tunnel, 60 seconds to start answering. A tunnel closes after 8 hours without
   requests. HTTP only: WebSocket upgrades through a tunnel are not supported.
