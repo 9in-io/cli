@@ -6,25 +6,25 @@ cask "9in" do
     end
   end
 
-  version "2.2.0"
+  version "2.3.0"
 
   on_macos do
     on_arm do
-      sha256 "f2aba2ffb872bb8d3bd49f4474ed143dd625ca652c7ff521ca73031dc34c428a"
+      sha256 "aac3b4da8f35e08fc4eb22327478b07e120f376b72cd8bd8b1270ac5a31f5f57"
       url "https://github.com/9in-io/cli/releases/download/v#{version}/9in_#{version}_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "5de8b551da4e39595141dc355cb13544a7ff4740232a2a6fad96d9e0f26318d8"
+      sha256 "cdf9d4e04861f0da5aa8bdde495ab6670a4d0a54a08b2ae6df962515cf5bc056"
       url "https://github.com/9in-io/cli/releases/download/v#{version}/9in_#{version}_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "def4260f0ea46f4b5e88b0fa191c54534f6bf7d56ec786aa8a236f1176fd5c94"
+      sha256 "218fbf684ba9c04fb04e7bda1fda34488b059d1a6ffbb1af55803db4bdd92b61"
       url "https://github.com/9in-io/cli/releases/download/v#{version}/9in_#{version}_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "ec14fc1d71af672df3791e1c979827874afa3e9c0332fb08d5d90d157cc9eb08"
+      sha256 "bcc066ed11fd9f052e6e634fc685426ee9fd9d25c314bcc3e729a012c86850fc"
       url "https://github.com/9in-io/cli/releases/download/v#{version}/9in_#{version}_linux_amd64.tar.gz"
     end
   end
